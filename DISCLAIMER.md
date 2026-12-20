@@ -37,6 +37,8 @@ We carry patches in `patches/` that are intended to be upstreamed. As of the ini
 
 When upstream lands a fix, the corresponding patch will be removed from this repo and the wheel rebuilt against the new upstream HEAD.
 
+**Update 2026-12-19:** #26597 was closed without merging and upstream fixed the underlying problem separately. This repo is not currently maintained, so the patches have not been removed or rebased; see the README Status section.
+
 ## Trust and provenance
 
 - All wheel binaries are built reproducibly from the included build scripts on the maintainer's hardware

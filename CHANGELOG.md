@@ -6,6 +6,21 @@ All notable changes to this project will be documented in this file. The format 
 v<sgl-kernel-version>+sm121a-<YYYY-MM-DD>
 ```
 
+## 2026-12-19 — status and documentation corrections (no release)
+
+No change to patches, recipes, scripts or wheels. The repository is not currently maintained; see the Status section of the README.
+
+### Changed
+
+- `README.md` — status notice; the release table and quick start now include the published `0.4.4+sm121a` wheel; the repo layout matches the tree (`scripts/ops/` never existed, `diagnostics/` was missing); upstream PR outcomes recorded.
+- `patches/README.md`, `docs/installation.md`, `DISCLAIMER.md` — upstream PR outcomes corrected: #26597 and #29449 were closed as stale without merging, and #29450 was closed as superseded by sgl-project/sglang#32920.
+- Recorded that all nine patches fail `git apply --check` against SGLang `v1.0.0`, which pins `sglang-kernel==0.4.11`.
+
+### Fixed
+
+- The `v0.4.4+sm121a-2026-06-21` entry below said both that the wheel was built and that it was not. It was built and published; the stale "not rebuilt" limitation is removed.
+- Two patches added on 2026-06-26 were never listed here: `patches/spec-mamba-freed-req-verify-crash-corruption.patch` and `patches/cudagraph-custom-mask-spec-verify-sizing.patch`.
+
 ## [v0.4.4+sm121a-2026-06-21] — 2026-06-21
 
 Refresh against current upstream. Rebases the GB10 patch stack onto a newer SGLang `main` and the upstream `sgl-kernel 0.4.4` line; adds three speculative-decoding / diagnostics patches surfaced while chasing the cross-node NEXTN decode-sync stall, plus the dual-rank capture script. The `0.4.4+sm121a` wheel WAS built and validated: sha256 `04ea8e3509f9f47687d6afcdcb757cab37f756ed4fe48c19ea35e5536ce2685e` (7.3M); `cuobjdump --list-elf` shows the bundled `.so` carry **sm_121a only** (no sm_90/sm_100/sm_120a); single-GB10 runtime smoke (TP=1, triton) PASS with cudagraph capture+replay. Shipped as the release asset; checksum in `SHA256SUMS`.
@@ -33,7 +48,6 @@ Refresh against current upstream. Rebases the GB10 patch stack onto a newer SGLa
 
 - `scripts/build/build-nccl-sm121.sh` is still NOT included (carried over from the initial release). For now, build NCCL 2.30+ from source against `sm_121` and symlink-swap it into the venv (see the NCCL row in INSTALL.md troubleshooting). Still to land in a later release.
 - Single-Spark (one box) deployments still arent covered by the shipped TP=2 two-Spark recipes; adapt a script to `--tp-size 1 --nnodes 1` for a single box.
-- The `0.4.4+sm121a` wheel is not rebuilt in this entry — these are the source-side artifacts (patches + recipes + diagnostics); run `scripts/build/build-sgl-kernel-wheel.sh` after applying the patches to produce it.
 
 ## [v0.4.3+sm121a-2026-05-28] — 2026-05-28
 

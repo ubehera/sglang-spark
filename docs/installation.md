@@ -1,5 +1,7 @@
 # Installation (from a clean DGX Spark)
 
+> **Status (2026-12-19):** these steps describe the June 2026 setup and the repo is not currently maintained. Current SGLang (1.0.0) pins `sglang-kernel==0.4.11`, so an unpinned `uv pip install sglang` will not pair with the 0.4.3 / 0.4.4 wheels published here. See the README [Status](../README.md#status).
+
 Prerequisites: Ubuntu 24.04, CUDA 13.0 toolkit at `/usr/local/cuda-13.0`, Python 3.12, [`uv`](https://github.com/astral-sh/uv), and a verified `sm_121` GPU:
 
 ```bash
@@ -26,14 +28,14 @@ uv venv --python 3.12 ~/sglang/.venv && source ~/sglang/.venv/bin/activate
 uv pip install --torch-backend=auto sglang          # pulls torch 2.12+cu130, flashinfer, etc.
 # Install the sm_121a-native kernel OVER upstream's (which lacks sm_121):
 uv pip install --no-deps --force-reinstall \
-  https://github.com/ubehera/sglang-spark/releases/download/v0.4.3+sm121a-2026-05-28/sglang_kernel-0.4.3+sm121a-cp310-abi3-linux_aarch64.whl
+  https://github.com/ubehera/sglang-spark/releases/download/v0.4.4+sm121a-2026-06-21/sglang_kernel-0.4.4+sm121a-cp310-abi3-linux_aarch64.whl
 ```
 
 Then set `SGLANG_VENV=~/sglang/.venv` in `spark-fabric.env`.
 
 ## 3. Multinode patch (single-GPU-per-node TP only)
 
-Until [sgl-project/sglang#26597](https://github.com/sgl-project/sglang/pull/26597) merges, apply the fastsafetensors fix into your installed sglang (see the exact `patch -p2` command in [releases/.../INSTALL.md](../releases/v0.4.3-sm121a-2026-05-28/INSTALL.md) step 4), then set `SGLANG_FASTSAFETENSORS_NOGDS=1` if your model snapshots live on NFS/SMB/FUSE.
+[sgl-project/sglang#26597](https://github.com/sgl-project/sglang/pull/26597) was closed without merging, so on the June 2026 SGLang these steps target, apply the fastsafetensors fix into your installed sglang (see the exact `patch -p2` command in [releases/.../INSTALL.md](../releases/v0.4.3-sm121a-2026-05-28/INSTALL.md) step 4), then set `SGLANG_FASTSAFETENSORS_NOGDS=1` if your model snapshots live on NFS/SMB/FUSE.
 
 ## 4. Configure + launch
 

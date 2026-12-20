@@ -2,6 +2,8 @@
 
 Local patches applied on top of upstream SGLang / sgl-kernel. Each patch is documented below with what it changes, why, and the upstream status.
 
+> **Status (2026-12-19):** these patches were last regenerated in June 2026 and the repo is not currently maintained. All nine fail `git apply --check` against SGLang `v1.0.0`; the two `sgl-kernel` patches target a directory that has since moved to `python/sglang/kernels/aot/`. Upstream outcomes are noted per patch below.
+
 ## `sgl-kernel-cmakelists-sm121a-only.patch`
 
 **What it changes:** `sgl-kernel/CMakeLists.txt` — (1) narrows the `SGL_KERNEL_CUDA_FLAGS` gencode list to only `-gencode=arch=compute_121a,code=sm_121a` (dropping the always-on `sm_90` plus `sm_100a`/`sm_120a`/`sm_103a`/`sm_110a`/`sm_101a`), adds `--compress-mode=size`, and sets `CUDA_ARCHITECTURES OFF` on the `common_ops` targets; (2) disables the `SGL_KERNEL_ENABLE_FA3` (`flash_ops`) target — 252 Hopper `sm_90a` instantiations that cannot run on `sm_121a`; (3) skips the FlashMLA include (`flashmla_ops`, `sm_100a/103a/90a`). Result: the package ships `common_ops` + `spatial_ops`, `sm_121a` only.
@@ -39,7 +41,7 @@ Also touches `python/sglang/srt/environ.py` to register the new env var.
 
 **Apply when:** Running SGLang multinode TP with one GPU per node, OR running on a node where the model snapshot lives on a shared filesystem (NFS, SMB, FUSE).
 
-**Upstream status:** Submitted as [sgl-project/sglang#26597](https://github.com/sgl-project/sglang/pull/26597). Once merged, this patch will be removed from this repo.
+**Upstream status:** Submitted as [sgl-project/sglang#26597](https://github.com/sgl-project/sglang/pull/26597), which was closed as stale on 2026-09-22 without merging. Upstream `v1.0.0` binds `torch.cuda.current_device()` in this iterator and exposes the GDS opt-out as `enable_gds` in `--model-loader-extra-config`, so this patch should not be needed there (not tested here).
 
 **Apply command:**
 ```bash
@@ -73,7 +75,7 @@ git apply /path/to/sglang-spark/patches/eagle-draft-extend-cudagraph-unanimous-m
 
 **Apply when:** Running SGLang with `--load-format fastsafetensors` and `--weight-loader-drop-cache-after-load` on a unified-memory host, to get the same post-load cache eviction the other iterators already provide. Harmless otherwise (flag off → no-op).
 
-**Upstream status:** GB10-discovered; candidate for upstream (parity fix across the weight iterators). Not yet submitted.
+**Upstream status:** GB10-discovered; never submitted. Upstream `v1.0.0` has a `drop_cache_after_load` parameter on the fastsafetensors iterator, so this patch should not be needed there (not tested here).
 
 **Apply command:**
 ```bash
@@ -136,7 +138,7 @@ If a patch fails to apply against a newer upstream HEAD, the patch needs rebasin
 git apply /path/to/sglang-spark/patches/spec-mamba-freed-req-verify-crash-corruption.patch
 ```
 
-Fixes two bugs from a finished/retracted request whose mamba state was freed but lingers in a `TARGET_VERIFY` batch one iteration (overlap result lag): (1) the `set_mamba_track_indices_from_reqs` `NoneType` crash, and (2) the silent mamba recurrent-state corruption the freed row would cause in the post-verify commit scatters. Excludes freed rows from both the track and commit scatters via the kernel `dst<0`/`step<0` guards (NOT the unsafe `else 0` default). **Upstream: [sgl-project/sglang#29449](https://github.com/sgl-project/sglang/pull/29449) (open).** Crash tracked in #27325/#28312/#28407/#28484; supersedes the `else 0` guards in #27324/#27998. Remove this patch once #29449 merges.
+Fixes two bugs from a finished/retracted request whose mamba state was freed but lingers in a `TARGET_VERIFY` batch one iteration (overlap result lag): (1) the `set_mamba_track_indices_from_reqs` `NoneType` crash, and (2) the silent mamba recurrent-state corruption the freed row would cause in the post-verify commit scatters. Excludes freed rows from both the track and commit scatters via the kernel `dst<0`/`step<0` guards (NOT the unsafe `else 0` default). **Upstream: [sgl-project/sglang#29449](https://github.com/sgl-project/sglang/pull/29449) (closed as stale on 2026-09-29, not merged).** Crash tracked in #27325/#28312/#28407/#28484; supersedes the `else 0` guards in #27324/#27998. Whether current upstream still needs it has not been checked.
 
 ## `cudagraph-custom-mask-spec-verify-sizing.patch`
 
@@ -147,4 +149,4 @@ Fixes two bugs from a finished/retracted request whose mamba state was freed but
 git apply /path/to/sglang-spark/patches/cudagraph-custom-mask-spec-verify-sizing.patch
 ```
 
-Sizes `cuda_graph_custom_mask` to `max_num_tokens * (max_context_len + num_draft_tokens)` so it includes the `+num_draft_tokens` term of the verify mask `seq_mask_len` (otherwise it overflows by `max_num_tokens * num_draft_tokens` at `seq_len == max_context_len`). No change when spec is off. **Upstream: [sgl-project/sglang#29450](https://github.com/sgl-project/sglang/pull/29450) (open).** Remove once #29450 merges.
+Sizes `cuda_graph_custom_mask` to `max_num_tokens * (max_context_len + num_draft_tokens)` so it includes the `+num_draft_tokens` term of the verify mask `seq_mask_len` (otherwise it overflows by `max_num_tokens * num_draft_tokens` at `seq_len == max_context_len`). No change when spec is off. **Upstream: [sgl-project/sglang#29450](https://github.com/sgl-project/sglang/pull/29450) (closed on 2026-09-22 as superseded).** Per the maintainer's closing note, upstream compacted the target-verify mask in [#32920](https://github.com/sgl-project/sglang/pull/32920), which removes the overflow; this patch is not needed on SGLang that includes it.
