@@ -128,7 +128,7 @@ Where upstream stands (checked 2026-12-19 against SGLang `v1.0.0`):
 
 - **Patches:** all nine fail `git apply --check`. The kernel sources moved from `sgl-kernel/` to `python/sglang/kernels/aot/`, and the Python files the other patches touch have changed underneath them.
 - **Wheels:** SGLang 1.0.0 pins `sglang-kernel==0.4.11`. The 0.4.3 / 0.4.4 wheels here only pair with the SGLang commits in the [Releases](#releases) table.
-- **`sm_121a` kernels:** upstream's kernel build now adds an `sm_121a` gencode on aarch64 with CUDA 13.0 or newer. Whether the wheel published on PyPI contains it was not checked.
+- **`sm_121a` kernels:** upstream's kernel build now adds an `sm_121a` gencode on aarch64 with CUDA 13.0 or newer, and its release workflow on `main` (2026-12-20) builds the aarch64 `sglang-kernel` wheel with CUDA 13.4, so the wheel on PyPI should include it. The wheel binary itself was not inspected. Upstream's README also lists DGX Spark among supported NVIDIA hardware.
 - **fastsafetensors on multinode:** upstream now binds `torch.cuda.current_device()`, exposes the GDS opt-out as `enable_gds` in `--model-loader-extra-config`, and honors drop-cache-after-load on this loader. That covers what both loader patches here were for.
 - **Custom-mask overflow:** fixed differently upstream by [#32920](https://github.com/sgl-project/sglang/pull/32920).
 - **Not re-checked:** whether upstream still needs the freed-request fix for speculative decoding with mamba state, or the three EAGLE / NEXTN multinode patches.
